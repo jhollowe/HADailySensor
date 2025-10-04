@@ -94,6 +94,9 @@ class DailySensor(DailySensorEntity):
         # update the sensor
         input_state = self.hass.states.get(self.coordinator.input_sensor)
         state_minmax_changed = False
+
+        ignore_zero = self._ignore_zero
+        zero_threshold = 0.000001
         if input_state not in (None, STATE_UNKNOWN, STATE_UNAVAILABLE):
             input_state = parse_sensor_state(input_state)
             the_val = convert_to_float(input_state)
@@ -103,7 +106,11 @@ class DailySensor(DailySensorEntity):
                 self._state = STATE_UNAVAILABLE
                 self.hass.add_job(self.async_write_ha_state)
                 return
-                
+
+            # Ignore zero/near-zero values if configured
+            if ignore_zero and abs(the_val) < zero_threshold:
+                return
+
             if self._state not in (None, STATE_UNKNOWN, STATE_UNAVAILABLE):
                 self._state = convert_to_float(self._state)
                 # Check if the current state conversion failed

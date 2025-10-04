@@ -38,6 +38,7 @@ class DailySensorConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         self._unit_of_measurement = "unknown"
         self._errors = {}
         self._auto_reset = DEFAULT_AUTO_RESET
+        self._ignore_zero = False
 
     async def async_step_user(self, user_input=None):
         """Handle a flow initialized by the user."""
@@ -63,7 +64,7 @@ class DailySensorConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                     raise IntervalNotValid
                 self._name = user_input[CONF_NAME]
                 self._auto_reset = user_input[CONF_AUTO_RESET]
-
+                self._ignore_zero = user_input[CONF_IGNORE_ZERO]
                 return self.async_create_entry(title=self._name, data=user_input)
 
             except NotUnique:
@@ -104,6 +105,7 @@ class DailySensorConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_UNIT_OF_MEASUREMENT): str,
                     vol.Required(CONF_INTERVAL, default=DEFAULT_INTERVAL): int,
                     vol.Required(CONF_AUTO_RESET, default=DEFAULT_AUTO_RESET): bool,
+                    vol.Optional(CONF_IGNORE_ZERO, default=DEFAULT_IGNORE_ZERO): bool,
                 }
             ),
             errors=self._errors,

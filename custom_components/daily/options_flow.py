@@ -46,6 +46,9 @@ class DailySensorOptionsFlowHandler(config_entries.OptionsFlow):
         self._unit_of_measurement = self.options.get(
             CONF_UNIT_OF_MEASUREMENT, config_entry.data.get(CONF_UNIT_OF_MEASUREMENT)
         )
+        self._ignore_zero = self.options.get(
+            CONF_IGNORE_ZERO, config_entry.data.get(CONF_IGNORE_ZERO)
+        )
 
     async def async_step_init(self, user_input=None):  # pylint: disable=unused-argument
         """Manage the options."""
@@ -72,6 +75,7 @@ class DailySensorOptionsFlowHandler(config_entries.OptionsFlow):
                 self._unit_of_measurement = user_input[CONF_UNIT_OF_MEASUREMENT]
                 self._operation = user_input[CONF_OPERATION]
                 self._input_sensor = user_input[CONF_INPUT_SENSOR]
+                self._ignore_zero = user_input[CONF_IGNORE_ZERO]
 
                 return self.async_create_entry(title="", data=user_input)
             except SensorNotFound:
@@ -112,6 +116,7 @@ class DailySensorOptionsFlowHandler(config_entries.OptionsFlow):
                     ): str,
                     vol.Required(CONF_INTERVAL, default=self._interval): int,
                     vol.Required(CONF_AUTO_RESET, default=self._auto_reset): bool,
+                    vol.Optional(CONF_IGNORE_ZERO, default=self._ignore_zero): bool,
                 }
             ),
             errors=self._errors,

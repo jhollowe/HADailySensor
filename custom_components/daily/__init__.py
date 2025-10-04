@@ -97,6 +97,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         unit_of_measurement = hass.data[DOMAIN][entry.entry_id][
             CONF_UNIT_OF_MEASUREMENT
         ] = entry.options.get(CONF_UNIT_OF_MEASUREMENT)
+    if CONF_IGNORE_ZERO in entry.options and entry.options.get(
+        CONF_IGNORE_ZERO
+    ) != entry.data.get(CONF_IGNORE_ZERO):
+        unit_of_measurement = hass.data[DOMAIN][entry.entry_id][
+            CONF_IGNORE_ZERO
+        ] = entry.options.get(CONF_IGNORE_ZERO)
     # set up coordinator
     coordinator = DailySensorUpdateCoordinator(
         hass,
@@ -106,6 +112,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         interval=interval,
         unit_of_measurement=unit_of_measurement,
         auto_reset=auto_reset,
+        ignore_zero=ignore_zero,
     )
 
     await coordinator.async_refresh()
@@ -236,6 +243,7 @@ class DailySensorUpdateCoordinator(DataUpdateCoordinator):
         interval,
         unit_of_measurement,
         auto_reset,
+        ignore_zero=False,
     ):
         """Initialize."""
         self.name = name
@@ -244,6 +252,7 @@ class DailySensorUpdateCoordinator(DataUpdateCoordinator):
         self.interval = int(interval)
         self.unit_of_measurement = unit_of_measurement
         self.auto_reset = auto_reset
+        self.ignore_zero = ignore_zero
         self.hass = hass
         self.entities = {}
         self.platforms = []
